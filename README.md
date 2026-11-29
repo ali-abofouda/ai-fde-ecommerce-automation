@@ -21,7 +21,7 @@ ai-fde-ecommerce-automation/
 
 ## Implementation Roadmap
 
-- [ ] **Phase 1 — Discovery & Legacy Analysis:** Project flow, client requirements, architecture brainstorming, technical proposal, and local legacy system inspection.
+- [x] **Phase 1 — Discovery & Legacy Analysis:** Project flow, client requirements, architecture brainstorming, technical proposal, and local legacy system inspection.
 - [ ] **Phase 2 — Data Layer & Configuration:** MongoDB setup, CRUD operations, environment configuration, and helper utilities.
 - [ ] **Phase 3 — Agent & Security POC:** Structured ReAct agent development, input/output security guardrails, gateway failover, and end-to-end POC pipeline verification.
 - [ ] **Phase 4 — Integration & Evaluation:** Technical report, legacy system integration, online/offline evaluation logic, and benchmark runs.
