@@ -1,0 +1,42 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+deploy.env.yaml
+*service-account*.json
+*credentials*.json
+
+# Python virtual environments & cache
+.venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+
+# Testing & coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Logs & local artifacts
+logs/
+*.log
+.DS_Store
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Data & database dumps
+*.sqlite
+*.db
+dump/
+
+# Local course reference materials (never commit or push)
+Full Code from Course/
