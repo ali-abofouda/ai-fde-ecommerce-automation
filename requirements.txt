@@ -1,0 +1,29 @@
+# Web API & Server
+fastapi
+uvicorn
+python-multipart
+
+# Settings, Validation & Env
+pydantic
+pydantic-settings
+python-dotenv
+
+# Database
+pymongo
+
+# LangGraph Agent & LLM Providers (Free-Tier Compatible)
+langgraph
+langchain-core
+langchain-groq
+langchain-google-genai
+
+# Observability
+langsmith
+
+# Legacy Spreadsheet Support & HTTP Client
+openpyxl
+httpx
+requests
+
+# Testing
+pytest

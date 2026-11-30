@@ -5,6 +5,7 @@
 deploy.env.yaml
 *service-account*.json
 *credentials*.json
+.logfire/
 
 # Python virtual environments & cache
 .venv/
@@ -40,3 +41,4 @@ dump/
 
 # Local course reference materials (never commit or push)
 Full Code from Course/
+.logfire/
