@@ -1,6 +1,15 @@
 # AI FDE E-Commerce Store Automation
 
-Enterprise Forward Deployed Engineering (FDE) AI platform for modernizing legacy e-commerce store operations using autonomous AI agents, MongoDB, evaluation pipelines, Docker, and cloud-ready deployment manifests.
+Enterprise Forward Deployed Engineering (FDE) platform modernizing a legacy e-commerce clothing store (`LUXE`) with a bilingual (English + Arabic) **LangGraph** AI Shopping Concierge, read-only **MongoDB** product discovery, multi-layer security guardrails, **LangSmith** observability, and automated online/offline evaluations.
+
+---
+
+## Key Capabilities
+
+- **Unified Store & AI Platform (`src/main.py`):** Serves the full `LUXE` storefront (`EGP` currency, catalog filters, cart, checkout, admin bulk import) alongside the floating corner **AI Concierge** (`frontend/src/components/ChatWidget.js`) with direct **Add to Cart** actions.
+- **LangGraph ReAct Agent (`src/chatbot/agent.py`):** Explicit `input_guardrail -> agent <-> tools -> output_guardrail` workflow with thread-scoped session memory (`InMemorySaver` + history trimming) and multi-model Groq/Gemini fallbacks.
+- **Defense-in-Depth Security (`src/chatbot/guardrails.py`):** Deterministic `0ms` pattern blocking, `Llama Prompt Guard 2` injection detection, bilingual store-scope classification, output leak filtering, and strict read-only MongoDB isolation (`products` collection only; `users`, `orders`, and `cart` remain unreachable to the agent).
+- **Observability & Automated Evals (`src/evals/`):** Local and LangSmith-synced golden dataset benchmarks (`10/10 — 100.0%` pass rate), per-turn online evaluation feedback (`online_eval_pass`), and MongoDB `retriever` span tracing.
 
 ---
 
@@ -8,14 +17,53 @@ Enterprise Forward Deployed Engineering (FDE) AI platform for modernizing legacy
 
 ```text
 ai-fde-ecommerce-automation/
-├── docs/                  # Discovery, proposal, technical report, and architecture docs
-├── legacy_system/         # Original legacy e-commerce system & integration hooks
-├── src/                   # Agentic automation, MongoDB layer, security, evaluation, API
-├── tests/                 # Unit, integration, and evaluation regression tests
+├── docs/                  # Discovery, technical report, agent, API, and eval docs
+├── frontend/              # Integrated LUXE storefront (EGP + corner AI Concierge widget)
+├── legacy_system/         # Isolated baseline e-commerce reference system
+├── src/
+│   ├── chatbot/           # LangGraph agent, prompts, memory, guardrails, schemas, tools
+│   ├── evals/             # Golden dataset, online evaluator, offline & LangSmith runner
+│   ├── store/             # Store backend routes, auth, models, and MongoDB adapter
+│   ├── utils/             # Safe MongoDB query builders and image URL resolvers
+│   ├── web/               # Standalone POC chat interface
+│   ├── api.py             # Standalone POC FastAPI server (port 8001)
+│   ├── config.py          # Typed pydantic-settings environment configuration
+│   ├── database.py        # Read-only MongoDB access layer + Atlas DNS fallback
+│   └── main.py            # Unified integrated FastAPI server (port 8000)
+├── tests/                 # 21 offline unit & integration tests
 ├── .env.example           # Environment variables template (no secrets)
-├── .gitignore             # Git ignore rules for Python, containers, secrets, local artifacts
+├── .gitignore             # Git ignore rules
+├── requirements.txt       # Python runtime and test dependencies
 └── README.md              # Project overview and implementation roadmap
 ```
+
+---
+
+## Quick Start
+
+```bash
+# 1. Create virtual environment and install dependencies
+uv venv .venv
+.venv\Scripts\activate
+uv pip install -r requirements.txt
+
+# 2. Configure environment variables
+cp .env.example .env
+# Fill in MONGODB_URI, GROQ_API_KEY, and optionally LANGSMITH_API_KEY
+
+# 3. Run unified storefront + AI Concierge (http://localhost:8000)
+python -m src.main
+
+# 4. Run automated tests and offline evaluation benchmark
+pytest -v
+python -m src.evals.offline_evals
+```
+
+---
+
+## Documentation
+
+Full technical documentation is available in **[docs/README.md](./docs/README.md)**.
 
 ---
 
