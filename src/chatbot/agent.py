@@ -194,10 +194,11 @@ def run_store_agent(
     user_message: str,
     session_id: str = "default",
     graph=None,
+    run_id: str | None = None,
 ) -> ChatResponse:
     """Run the compiled LangGraph agent for one turn with thread-scoped session memory."""
     compiled = graph if graph is not None else build_agent_graph()
-    config = build_thread_config(session_id)
+    config = build_thread_config(session_id, run_id=run_id)
     result = compiled.invoke(
         {
             "messages": [HumanMessage(content=user_message)],
@@ -218,4 +219,5 @@ def run_store_agent(
         block_reason=block_reason,
         model_used=settings.groq_model,
         session_id=session_id,
+        run_id=run_id or "",
     )

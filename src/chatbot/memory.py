@@ -30,6 +30,14 @@ def trim_conversation_history(
     )
 
 
-def build_thread_config(session_id: str) -> dict[str, Any]:
+def build_thread_config(
+    session_id: str,
+    run_id: str | None = None,
+) -> dict[str, Any]:
     """Build the LangGraph runnable config dict binding execution to a thread_id."""
-    return {"configurable": {"thread_id": session_id}}
+    config: dict[str, Any] = {"configurable": {"thread_id": session_id}}
+    if run_id:
+        config["run_id"] = run_id
+        config["run_name"] = "luxe_store_chat"
+        config["metadata"] = {"session_id": session_id}
+    return config

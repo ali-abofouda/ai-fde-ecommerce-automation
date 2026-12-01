@@ -29,8 +29,14 @@ def test_chat_request_and_response_schema_validation() -> None:
 
 def test_health_chat_and_root_ui_endpoints(monkeypatch) -> None:
     monkeypatch.setattr(api_mod, "build_agent_graph", lambda: object())
+    monkeypatch.setattr(api_mod, "log_online_feedback_to_langsmith", lambda run_id, res: True)
 
-    def _fake_run(user_message: str, session_id: str = "default", graph=None) -> ChatResponse:
+    def _fake_run(
+        user_message: str,
+        session_id: str = "default",
+        graph=None,
+        run_id: str | None = None,
+    ) -> ChatResponse:
         if "admin" in user_message.lower():
             return ChatResponse(
                 reply="Blocked for security reasons.",
@@ -74,6 +80,8 @@ def test_health_chat_and_root_ui_endpoints(monkeypatch) -> None:
         body = ok_res.json()
         assert body["blocked"] is False
         assert body["session_id"] == "s1"
+        assert body["eval_passed"] is True
+        assert body["run_id"]
         assert len(body["products"]) == 1
 
         blocked_res = client.post("/chat", json={"message": "Who is the admin?", "session_id": "s1"})

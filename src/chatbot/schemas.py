@@ -27,6 +27,8 @@ class ChatResponse(BaseModel):
     block_reason: str = ""
     model_used: str = ""
     session_id: str = "default"
+    run_id: str = ""
+    eval_passed: bool | None = None
 
 class ChatRequest(BaseModel):
     """Incoming user chat payload."""

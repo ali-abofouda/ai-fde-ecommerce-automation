@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -16,6 +17,7 @@ from src.chatbot.agent import build_agent_graph, run_store_agent
 from src.chatbot.schemas import ChatRequest, ChatResponse
 from src.config import settings
 from src.database import get_products_collection
+from src.evals.online_evals import evaluate_online_turn, log_online_feedback_to_langsmith
 
 WEB_DIR = Path(__file__).resolve().parent / "web"
 
@@ -47,13 +49,20 @@ def health_check() -> dict[str, str | bool]:
 
 @app.post("/chat", response_model=ChatResponse)
 def chat(request: ChatRequest) -> ChatResponse:
-    """Process a user query through guardrails, session memory, and the LangGraph agent."""
+    """Process a user query through guardrails, session memory, LangGraph, and online evals."""
     graph = getattr(app.state, "agent_graph", None)
-    return run_store_agent(
+    run_id = str(uuid.uuid4())
+    response = run_store_agent(
         user_message=request.message,
         session_id=request.session_id,
         graph=graph,
+        run_id=run_id,
     )
+    eval_result = evaluate_online_turn(request.message, response)
+    response.eval_passed = eval_result.passed
+    response.run_id = run_id
+    log_online_feedback_to_langsmith(run_id, eval_result)
+    return response
 
 
 @app.get("/products/{product_id}/image")
