@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from src.chatbot.schemas import ChatResponse, ProductCard
 from src.evals.dataset import GOLDEN_EVAL_CASES, EvalCase
-from src.evals.offline_evals import run_offline_evals, score_case
+from src.evals.offline_evals import ensure_langsmith_dataset, run_offline_evals, score_case
 from src.evals.online_evals import evaluate_online_turn, extract_max_price_hint
 
 
@@ -113,3 +113,35 @@ def test_offline_evals_runner_computes_aggregate_metrics() -> None:
     )
     assert wrong_item.retrieval_matched is False
     assert wrong_item.passed is False
+
+
+def test_ensure_langsmith_dataset_creates_examples_once() -> None:
+    class _FakeDataset:
+        id = "ds-123"
+
+    class _FakeLangSmithClient:
+        def __init__(self) -> None:
+            self.created = False
+            self.examples_count = 0
+
+        def has_dataset(self, dataset_name: str) -> bool:
+            return self.created
+
+        def create_dataset(self, dataset_name: str, description: str = ""):
+            self.created = True
+            return _FakeDataset()
+
+        def create_examples(self, inputs, outputs, dataset_id: str):
+            assert dataset_id == "ds-123"
+            assert len(inputs) == len(outputs)
+            self.examples_count = len(inputs)
+
+    fake = _FakeLangSmithClient()
+    name = ensure_langsmith_dataset("luxe-test-ds", client=fake)
+    assert name == "luxe-test-ds"
+    assert fake.created is True
+    assert fake.examples_count == len(GOLDEN_EVAL_CASES)
+
+    # Calling again must not duplicate examples
+    ensure_langsmith_dataset("luxe-test-ds", client=fake)
+    assert fake.examples_count == len(GOLDEN_EVAL_CASES)
