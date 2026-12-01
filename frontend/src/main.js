@@ -3,6 +3,10 @@ import { state } from './services/state.js';
 import { checkIsAdmin, initIngestionApiBase } from './services/api_v2.js';
 import { refreshCartCount } from './services/cartCount.js';
 import { mountChatWidget } from './components/ChatWidget.js';
+import { mountFooter } from './components/Footer.js';
+import { initTheme } from './services/theme.js';
+
+initTheme();
 
 window.addEventListener('hashchange', router);
 
@@ -22,5 +26,6 @@ window.addEventListener('DOMContentLoaded', async () => {
   }
 
   router();
+  mountFooter();
   mountChatWidget();
 });

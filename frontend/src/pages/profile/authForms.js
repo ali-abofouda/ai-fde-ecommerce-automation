@@ -3,34 +3,33 @@ import { loginUser, registerUser, checkIsAdmin } from '../../services/api_v2.js'
 import { refreshCartCount } from '../../services/cartCount.js';
 import { renderGoogleSignIn, setupGoogleSignIn } from './googleSignIn.js';
 
-/**
- * Email/username + password login & registration forms, shown when logged out.
- * `state.ui.authMode` ('login' | 'register') is reset by the router on navigation.
- */
 export function renderAuthForms() {
   const isLogin = state.ui.authMode === 'login';
   return `
     <div class="container page page-sm">
-      <h1 class="page-title">Your Profile</h1>
+      <div class="page-header-block">
+        <span class="section-kicker">حساب طابع</span>
+        <h1 class="page-title">${isLogin ? 'تسجيل الدخول' : 'إنشاء حساب جديد'}</h1>
+      </div>
       <div class="card">
         ${isLogin ? `
-          <h2 class="card-heading">Login</h2>
+          <h2 class="card-heading">أهلاً بعودتك</h2>
           ${renderGoogleSignIn()}
-          <div class="divider">or</div>
-          <input placeholder="Email or username" class="form-input field" id="loginIdentifier" />
-          <input type="password" placeholder="Password" class="form-input field" id="loginPassword" />
-          <button id="loginBtn" class="btn btn-primary full-width">Login</button>
-          <p style="text-align: center; margin-top: 1rem; font-size: 0.9rem;">
-            No account? <a href="#" id="showRegister" class="text-link">Register</a>
+          <div class="divider">أو</div>
+          <input placeholder="البريد الإلكتروني أو اسم المستخدم" class="form-input field" id="loginIdentifier" />
+          <input type="password" placeholder="كلمة المرور" class="form-input field" id="loginPassword" />
+          <button id="loginBtn" class="btn btn-primary full-width">دخول</button>
+          <p class="auth-switch">
+            ليس لديك حساب؟ <a href="#" id="showRegister" class="text-link">سجل الآن</a>
           </p>
         ` : `
-          <h2 class="card-heading">Register</h2>
-          <input placeholder="Username" class="form-input field" id="regUsername" />
-          <input type="email" placeholder="Email" class="form-input field" id="regEmail" />
-          <input type="password" placeholder="Password (min 6 characters)" class="form-input field" id="regPassword" />
-          <button id="registerBtn" class="btn btn-success full-width">Create Account</button>
-          <p style="text-align: center; margin-top: 1rem; font-size: 0.9rem;">
-            Already have an account? <a href="#" id="showLogin" class="text-link">Login</a>
+          <h2 class="card-heading">انضم إلى طابع</h2>
+          <input placeholder="اسم المستخدم" class="form-input field" id="regUsername" />
+          <input type="email" placeholder="البريد الإلكتروني" class="form-input field" id="regEmail" />
+          <input type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" class="form-input field" id="regPassword" />
+          <button id="registerBtn" class="btn btn-success full-width">إنشاء الحساب</button>
+          <p class="auth-switch">
+            لديك حساب بالفعل؟ <a href="#" id="showLogin" class="text-link">تسجيل الدخول</a>
           </p>
         `}
       </div>
@@ -59,11 +58,11 @@ export function setupAuthFormsEvents(rerender) {
     const identifier = document.getElementById('loginIdentifier').value.trim();
     const password = document.getElementById('loginPassword').value;
     if (!identifier || !password) {
-      alert('Please enter your email/username and password.');
+      alert('يرجى إدخال البريد الإلكتروني أو اسم المستخدم وكلمة المرور.');
       return;
     }
     const btn = document.getElementById('loginBtn');
-    btn.textContent = 'Logging in...';
+    btn.textContent = 'جاري الدخول...';
     btn.disabled = true;
     try {
       const result = await loginUser(identifier, password);
@@ -73,7 +72,7 @@ export function setupAuthFormsEvents(rerender) {
       rerender();
     } catch (e) {
       alert(e.message);
-      btn.textContent = 'Login';
+      btn.textContent = 'دخول';
       btn.disabled = false;
     }
   });
@@ -83,22 +82,22 @@ export function setupAuthFormsEvents(rerender) {
     const email = document.getElementById('regEmail').value.trim();
     const password = document.getElementById('regPassword').value;
     if (!username || !email || !password) {
-      alert('Please fill in username, email, and password.');
+      alert('يرجى ملء جميع الحقول المطلوبة.');
       return;
     }
     const btn = document.getElementById('registerBtn');
-    btn.textContent = 'Creating account...';
+    btn.textContent = 'جاري إنشاء الحساب...';
     btn.disabled = true;
     try {
       const result = await registerUser(username, email, password);
       login(result.email, result.username);
       state.isAdmin = await checkIsAdmin(state.sessionId);
       await refreshCartCount();
-      alert('Account created! You are now logged in.');
+      alert('تم إنشاء حسابك بنجاح!');
       rerender();
     } catch (e) {
       alert(e.message);
-      btn.textContent = 'Create Account';
+      btn.textContent = 'إنشاء الحساب';
       btn.disabled = false;
     }
   });

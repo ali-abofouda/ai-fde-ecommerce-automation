@@ -32,11 +32,14 @@ export async function renderProfile() {
 
   document.getElementById('app').innerHTML = `
     <div class="container page page-md">
-      <h1 class="page-title">Your Profile</h1>
+      <div class="page-header-block">
+        <span class="section-kicker">حساب طابع</span>
+        <h1 class="page-title">ملفك الشخصي</h1>
+      </div>
       ${renderProfileCard(profile, state.ui.profileEditOpen)}
       ${renderOrderHistory(orders)}
       ${renderDangerZone(state.ui.profileDeleteOpen)}
-      <button id="logoutBtn" class="btn btn-outline full-width">Logout</button>
+      <button id="logoutBtn" class="btn btn-outline full-width">تسجيل الخروج</button>
     </div>
   `;
 

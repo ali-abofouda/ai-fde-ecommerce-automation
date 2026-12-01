@@ -3,13 +3,33 @@ import { handleAddToCartClick } from '../services/cartActions.js';
 import { navigate } from '../services/nav.js';
 import { escapeHtml } from '../utils/escapeHtml.js';
 
+const ICON_SPARKLES = `
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path>
+  </svg>`;
+const ICON_RESET = `
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+    <path d="M3 3v5h5"></path>
+  </svg>`;
+const ICON_CLOSE = `
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <line x1="18" y1="6" x2="6" y2="18"></line>
+    <line x1="6" y1="6" x2="18" y2="18"></line>
+  </svg>`;
+const ICON_SEND = `
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <line x1="22" y1="2" x2="11" y2="13"></line>
+    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+  </svg>`;
+
 function formatReply(rawText, hasProducts) {
   let text = String(rawText || '');
   if (hasProducts) {
     const lines = text
       .split('\n')
       .filter((line) => !line.trim().startsWith('|') && !line.trim().startsWith('!['));
-    text = lines.join('\n').trim() || 'Here are the matching items from our catalog:';
+    text = lines.join('\n').trim() || 'إليك القطع المناسبة لطلبك من كتالوج طابع:';
   }
   const escaped = escapeHtml(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   return escaped
@@ -23,34 +43,39 @@ export function mountChatWidget() {
   if (!host) return;
 
   host.innerHTML = `
-    <button type="button" class="chat-fab" id="chatToggleBtn" aria-label="Open AI Shopping Concierge">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-      </svg>
-      <span>AI Concierge</span>
+    <button type="button" class="chat-fab" id="chatToggleBtn" aria-label="افتح منسق طابع الذكي">
+      ${ICON_SPARKLES}
+      <span>منسق طابع الذكي</span>
     </button>
 
-    <section class="chat-drawer" id="chatDrawer" hidden aria-label="AI Shopping Assistant">
+    <section class="chat-drawer" id="chatDrawer" hidden aria-label="مساعد التسوق الذكي من طابع">
       <header class="chat-drawer-header">
-        <div>
-          <div class="chat-drawer-title">LUXE AI Concierge</div>
-          <div class="chat-drawer-sub">Ask in English or Arabic</div>
+        <div class="chat-header-brand">
+          <div class="chat-header-badge">${ICON_SPARKLES}</div>
+          <div>
+            <div class="chat-drawer-title">منسق طابع | Tab3</div>
+            <div class="chat-drawer-sub">تحدث بالمصري أو الإنجليزي</div>
+          </div>
         </div>
         <div class="chat-drawer-actions">
-          <button type="button" class="chat-icon-btn" id="chatResetBtn" title="New Conversation">New</button>
-          <button type="button" class="chat-icon-btn" id="chatCloseBtn" aria-label="Close chat">X</button>
+          <button type="button" class="chat-icon-btn" id="chatResetBtn" title="محادثة جديدة" aria-label="محادثة جديدة">
+            ${ICON_RESET}
+          </button>
+          <button type="button" class="chat-icon-btn" id="chatCloseBtn" title="إغلاق" aria-label="إغلاق المساعد">
+            ${ICON_CLOSE}
+          </button>
         </div>
       </header>
 
       <div class="chat-quick-chips">
-        <button type="button" class="chat-chip" data-q="Blue jeans for men under 2000">Men jeans &lt; 2000</button>
-        <button type="button" class="chat-chip" data-q="عايز تيشيرت رجالي تحت 700 جنيه">تيشيرت تحت 700</button>
-        <button type="button" class="chat-chip" data-q="Kurti for women under 1000">Women kurti &lt; 1000</button>
+        <button type="button" class="chat-chip" data-q="عايز تيشيرت رجالي تحت 700 جنيه">تيشيرت رجالي &lt; 700</button>
+        <button type="button" class="chat-chip" data-q="Blue jeans for men under 2000">جينز أزرق &lt; 2000</button>
+        <button type="button" class="chat-chip" data-q="Kurti for women under 1000">حريمي &lt; 1000</button>
       </div>
 
       <div class="chat-messages" id="chatMessages">
         <div class="chat-msg bot">
-          <p dir="auto">Welcome to LUXE. Describe what you want (department, color, size, or EGP budget) in English or Arabic.</p>
+          <p dir="auto">أهلاً بك في طابع (Tab3). اوصف لي القطعة التي تبحث عنها — القسم، اللون، المقاس، أو ميزانيتك بالجنيه المصري.</p>
         </div>
       </div>
 
@@ -60,10 +85,12 @@ export function mountChatWidget() {
           type="text"
           dir="auto"
           autocomplete="off"
-          placeholder="Ask for clothes or prices..."
+          placeholder="اسأل عن ملابس أو أسعار بالجنيه..."
           required
         />
-        <button type="submit" class="chat-send-btn" id="chatWidgetSend">Send</button>
+        <button type="submit" class="chat-send-btn" id="chatWidgetSend" aria-label="إرسال">
+          ${ICON_SEND}
+        </button>
       </form>
     </section>
   `;
@@ -77,9 +104,13 @@ export function mountChatWidget() {
   const input = document.getElementById('chatWidgetInput');
   const sendBtn = document.getElementById('chatWidgetSend');
 
-  let threadNonce = sessionStorage.getItem('luxe_chat_nonce') || '1';
-
+  let threadNonce = sessionStorage.getItem('tab3_chat_nonce') || '1';
   const getThreadId = () => `store-${state.sessionId || 'guest'}-${threadNonce}`;
+
+  function openDrawer() {
+    drawer.removeAttribute('hidden');
+    input.focus();
+  }
 
   function appendBotOrUser(role, text, products = [], blocked = false, blockReason = '') {
     const wrapper = document.createElement('div');
@@ -87,7 +118,7 @@ export function mountChatWidget() {
 
     let html = '';
     if (blocked) {
-      html += `<div class="chat-guard-tag">Blocked: ${escapeHtml(blockReason || 'guardrail')}</div>`;
+      html += `<div class="chat-guard-tag">تنبيه: ${escapeHtml(blockReason || 'guardrail')}</div>`;
     }
     const hasProducts = Array.isArray(products) && products.length > 0;
     html += formatReply(text, hasProducts);
@@ -101,11 +132,11 @@ export function mountChatWidget() {
           <div class="chat-card" data-id="${pid}">
             <img src="${escapeHtml(p.image)}" alt="${pname}" class="chat-card-img" />
             <div class="chat-card-info">
-              <div class="chat-card-name">${pname}</div>
-              <div class="chat-card-price">EGP ${escapeHtml(p.price)}</div>
+              <div class="chat-card-name" dir="auto">${pname}</div>
+              <div class="chat-card-price">${escapeHtml(p.price)} ج.م</div>
               <div class="chat-card-actions">
-                <button type="button" class="chat-view-btn" data-id="${pid}">View</button>
-                <button type="button" class="chat-add-btn" data-name="${pname}">Add to Cart</button>
+                <button type="button" class="chat-view-btn" data-id="${pid}">معاينة</button>
+                <button type="button" class="chat-add-btn" data-name="${pname}">أضف للحقيبة</button>
               </div>
             </div>
           </div>
@@ -135,7 +166,11 @@ export function mountChatWidget() {
 
     const typing = document.createElement('div');
     typing.className = 'chat-msg bot chat-typing';
-    typing.textContent = 'Searching catalog...';
+    typing.innerHTML = `
+      <span class="typing-dots" aria-label="جاري البحث في الكتالوج">
+        <span></span><span></span><span></span>
+      </span>
+    `;
     messagesEl.appendChild(typing);
     messagesEl.scrollTop = messagesEl.scrollHeight;
 
@@ -147,14 +182,14 @@ export function mountChatWidget() {
       });
       typing.remove();
       if (!res.ok) {
-        appendBotOrUser('bot', `Unable to reach assistant (${res.status}).`, [], true, 'http_error');
+        appendBotOrUser('bot', `تعذر الوصول للمساعد (${res.status}).`, [], true, 'http_error');
         return;
       }
       const data = await res.json();
       appendBotOrUser('bot', data.reply, data.products || [], data.blocked, data.block_reason);
     } catch (err) {
       typing.remove();
-      appendBotOrUser('bot', 'Network error contacting /chat.', [], true, 'network');
+      appendBotOrUser('bot', 'حدث خطأ في الاتصال بالمساعد.', [], true, 'network');
     } finally {
       sendBtn.disabled = false;
       input.focus();
@@ -162,10 +197,8 @@ export function mountChatWidget() {
   }
 
   toggleBtn.addEventListener('click', () => {
-    const isHidden = drawer.hasAttribute('hidden');
-    if (isHidden) {
-      drawer.removeAttribute('hidden');
-      input.focus();
+    if (drawer.hasAttribute('hidden')) {
+      openDrawer();
     } else {
       drawer.setAttribute('hidden', '');
     }
@@ -175,10 +208,10 @@ export function mountChatWidget() {
 
   resetBtn.addEventListener('click', () => {
     threadNonce = String(Date.now());
-    sessionStorage.setItem('luxe_chat_nonce', threadNonce);
+    sessionStorage.setItem('tab3_chat_nonce', threadNonce);
     messagesEl.innerHTML = `
       <div class="chat-msg bot">
-        <p dir="auto">Started a fresh conversation. Ask in English or Arabic.</p>
+        <p dir="auto">بدأت محادثة جديدة. اسأل بالمصري أو الإنجليزي.</p>
       </div>
     `;
   });
@@ -191,5 +224,13 @@ export function mountChatWidget() {
 
   host.querySelectorAll('.chat-chip').forEach((chip) => {
     chip.addEventListener('click', () => submitPrompt(chip.dataset.q));
+  });
+
+  window.addEventListener('tab3:open-chat', (e) => {
+    openDrawer();
+    const prefill = e?.detail?.prompt;
+    if (prefill) {
+      submitPrompt(prefill);
+    }
   });
 }

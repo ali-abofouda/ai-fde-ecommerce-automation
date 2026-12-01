@@ -18,7 +18,7 @@ export function setupQuickActionsEvents(rerender) {
   document.getElementById('deleteAllBtn')?.addEventListener('click', async () => {
     if (confirm("Are you ABSOLUTELY sure you want to delete EVERY product in the store? This cannot be undone!")) {
       const btn = document.getElementById('deleteAllBtn');
-      btn.textContent = "⏳ Deleting...";
+      btn.textContent = "Deleting...";
       btn.disabled = true;
       try {
         await deleteAllProducts();

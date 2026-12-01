@@ -1,4 +1,4 @@
-"""Unified production FastAPI monolith integrating LUXE store and AI Shopping Concierge."""
+"""Unified production FastAPI monolith integrating Tab3 (طابع) Egyptian apparel store and AI Concierge."""
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="LUXE Integrated E-Commerce & AI Concierge",
+    title="Tab3 (طابع) Integrated E-Commerce & AI Concierge",
     version="1.0.0",
     lifespan=lifespan,
 )

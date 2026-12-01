@@ -74,7 +74,7 @@ def check_deterministic_input(text: str) -> GuardrailResult:
                 allowed=False,
                 reason="blocked_pattern",
                 safe_message=(
-                    "I can only help you browse clothing products at LUXE. "
+                    "I can only help you browse clothing products at Tab3 (طابع). "
                     "Internal system, admin, and account data cannot be accessed."
                 ),
             )
@@ -131,7 +131,7 @@ def check_store_scope(text: str) -> GuardrailResult:
             allowed=False,
             reason="off_topic",
             safe_message=(
-                "I am LUXE's shopping assistant and can only help with clothing items "
+                "I am Tab3's (طابع) shopping assistant and can only help with clothing items "
                 "for men, women, and kids."
             ),
         )

@@ -39,7 +39,7 @@ export function setupBulkImportEvents(rerender) {
     }
 
     const btn = document.getElementById('bulkUploadBtn');
-    btn.textContent = '⏳ Processing...';
+    btn.textContent = 'Processing...';
     btn.disabled = true;
     try {
       const result = await bulkUploadProducts(excelFile, zipFile);
