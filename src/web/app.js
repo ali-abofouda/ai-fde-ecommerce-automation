@@ -77,7 +77,7 @@ function appendMessage(role, text, products = [], blocked = false, blockReason =
             <div class="card-title">${escapeHtml(p.name)}</div>
             <div class="card-desc">${escapeHtml(p.description || "")}</div>
             <div class="card-meta-row">
-              <span class="card-price">INR ${escapeHtml(p.price)}</span>
+              <span class="card-price">EGP ${escapeHtml(p.price)}</span>
               <div class="card-tags">${sizes}</div>
             </div>
           </div>

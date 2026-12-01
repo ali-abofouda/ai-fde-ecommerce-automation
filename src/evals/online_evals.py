@@ -13,7 +13,7 @@ from src.chatbot.schemas import ChatResponse
 from src.config import settings
 
 _PRICE_HINT_RE = re.compile(
-    r"\b(?:under|below|less\s+than|max|budget(?:\s+of)?|<=)\s*(?:rs\.?|inr|egp|\$)?\s*(\d+)\b",
+    r"(?:\b(?:under|below|less\s+than|max|budget(?:\s+of)?|<=)\s*(?:rs\.?|inr|egp|\$)?\s*|(?:\u062a\u062d\u062a|\u0627\u0642\u0644\s+\u0645\u0646|\u0623\u0642\u0644\s+\u0645\u0646|\u0628\u062d\u062f\s+\u0623\u0642\u0635\u0649)\s*)(\d+)\b",
     flags=re.IGNORECASE,
 )
 
