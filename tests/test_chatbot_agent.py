@@ -6,9 +6,10 @@ import json
 from typing import Any
 
 from bson import ObjectId
-from langchain_core.messages import AIMessage, ToolMessage
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
 from src.chatbot.agent import _extract_products_from_messages, run_store_agent
+from src.chatbot.memory import build_thread_config, trim_conversation_history
 from src.database import read_only_find_products
 from src.utils.images import resolve_product_image_url
 from src.utils.mongo import build_product_query, format_product_document
@@ -113,13 +114,70 @@ def test_extract_products_from_messages_deduplicates_tool_results() -> None:
     assert cards[0].price == 1499
 
 
+def test_extract_products_only_from_latest_turn() -> None:
+    old_payload = [
+        {
+            "id": "old1",
+            "name": "White Cotton Kurti",
+            "description": "Kurti",
+            "price": 999,
+            "category": "women",
+            "size": ["S"],
+            "color": ["White"],
+            "image": "/products/old1/image",
+        }
+    ]
+    new_payload = [
+        {
+            "id": "new1",
+            "name": "Slim Fit Blue Jeans",
+            "description": "Denim",
+            "price": 1499,
+            "category": "men",
+            "size": ["M"],
+            "color": ["Blue"],
+            "image": "/products/new1/image",
+        }
+    ]
+    messages = [
+        HumanMessage(content="Kurti for women"),
+        ToolMessage(content=json.dumps(old_payload), name="search_products", tool_call_id="t0"),
+        AIMessage(content="Here is a kurti."),
+        HumanMessage(content="Blue jeans for men"),
+        ToolMessage(content=json.dumps(new_payload), name="search_products", tool_call_id="t1"),
+        AIMessage(content="Here are blue jeans."),
+    ]
+    cards = _extract_products_from_messages(messages)
+    assert len(cards) == 1
+    assert cards[0].id == "new1"
+
+
 def test_run_store_agent_with_stub_graph() -> None:
     class _StubGraph:
-        def invoke(self, payload: dict[str, Any]) -> dict[str, Any]:
-            assert payload["messages"] == [("user", "Hi there!")]
+        def invoke(self, payload: dict[str, Any], config: dict[str, Any] | None = None) -> dict[str, Any]:
+            assert len(payload["messages"]) == 1
+            assert isinstance(payload["messages"][0], HumanMessage)
+            assert payload["messages"][0].content == "Hi there!"
+            assert config == {"configurable": {"thread_id": "sess-42"}}
             return {"messages": [AIMessage(content="Hello! How can I help you today?")]}
 
-    response = run_store_agent("Hi there!", graph=_StubGraph())
+    response = run_store_agent("Hi there!", session_id="sess-42", graph=_StubGraph())
     assert response.reply == "Hello! How can I help you today?"
     assert response.products == []
     assert response.blocked is False
+    assert response.session_id == "sess-42"
+
+
+def test_memory_helpers_trim_cleanly_and_build_thread_config() -> None:
+    assert build_thread_config("user-7") == {"configurable": {"thread_id": "user-7"}}
+    msgs = [
+        HumanMessage(content="turn 1"),
+        AIMessage(content="reply 1"),
+        HumanMessage(content="turn 2"),
+        AIMessage(content="reply 2"),
+        HumanMessage(content="turn 3"),
+        AIMessage(content="reply 3"),
+    ]
+    trimmed = trim_conversation_history(msgs, max_messages=3)
+    assert isinstance(trimmed[0], HumanMessage)
+    assert [m.content for m in trimmed] == ["turn 3", "reply 3"]

@@ -24,4 +24,12 @@ class ChatResponse(BaseModel):
     reply: str
     products: list[ProductCard] = Field(default_factory=list)
     blocked: bool = False
+    block_reason: str = ""
     model_used: str = ""
+    session_id: str = "default"
+
+class ChatRequest(BaseModel):
+    """Incoming user chat payload."""
+
+    message: str = Field(min_length=1, max_length=1000)
+    session_id: str = Field(default="default", min_length=1, max_length=100)
