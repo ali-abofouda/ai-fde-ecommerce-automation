@@ -2,6 +2,8 @@
 fastapi
 uvicorn
 python-multipart
+bcrypt
+google-auth
 
 # Settings, Validation & Env
 pydantic
@@ -10,6 +12,7 @@ python-dotenv
 
 # Database
 pymongo
+dnspython
 
 # LangGraph Agent & LLM Providers (Free-Tier Compatible)
 langgraph

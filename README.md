@@ -30,9 +30,12 @@ ai-fde-ecommerce-automation/
 │   ├── config.py          # Typed pydantic-settings environment configuration
 │   ├── database.py        # Read-only MongoDB access layer + Atlas DNS fallback
 │   └── main.py            # Unified integrated FastAPI server (port 8000)
-├── tests/                 # 21 offline unit & integration tests
+├── tests/                 # 24 offline unit & integration tests
+├── .dockerignore          # Docker build context exclusions
 ├── .env.example           # Environment variables template (no secrets)
 ├── .gitignore             # Git ignore rules
+├── docker-compose.yml     # Local full-stack and optional MongoDB orchestration
+├── Dockerfile             # Multi-stage production container image
 ├── requirements.txt       # Python runtime and test dependencies
 └── README.md              # Project overview and implementation roadmap
 ```
@@ -73,5 +76,5 @@ Full technical documentation is available in **[docs/README.md](./docs/README.md
 - [x] **Phase 2 — Data Layer & Configuration:** MongoDB setup, CRUD operations, environment configuration, and helper utilities.
 - [x] **Phase 3 — Agent & Security POC:** Structured ReAct agent development, input/output security guardrails, gateway failover, and end-to-end POC pipeline verification.
 - [x] **Phase 4 — Integration & Evaluation:** Technical report, legacy system integration, online/offline evaluation logic, and benchmark runs.
-- [ ] **Phase 5 — Containerization & Deployment Hardening:** Multi-stage Docker image build, local orchestration, production integration verification, and cloud deployment manifests.
+- [x] **Phase 5 — Containerization & Deployment Hardening:** Multi-stage Docker image build, local orchestration, production integration verification, and cloud deployment manifests.
 - [ ] **Phase 6 — Domain-Adapted Structured Tool Calling:** Fine-tuned model integration for strict JSON schema extraction and MongoDB query generation with automated evaluation benchmarks.

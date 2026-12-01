@@ -1,0 +1,28 @@
+# Version control & local environments
+.git/
+.gitignore
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+
+# Secrets & local credentials (never bake into image)
+.env
+.env.*
+!.env.example
+.logfire/
+*service-account*.json
+*credentials*.json
+
+# Reference, tests, docs, and notebooks (not needed in runtime image)
+Full Code from Course/
+legacy_system/
+src/experiments/
+tests/
+docs/
+logs/
+*.log
+*.md
